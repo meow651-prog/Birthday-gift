@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Birthday Surprise | Coder Edition</title>
+    <style>
+        :root {
+            --bg-color: #0b021d;
+            --text-color: #ffffff;
+            --pink: #ff4d91;
+            --gold: #ffd700;
+            --cyan: #00d4ff;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        #particles-js {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+
+        .container {
+            position: relative;
+            z-index: 10;
+            padding: 20px;
+        }
+
+        .hidden { display: none !important; }
+
+        /* Countdown Style */
+        #countdown {
+            font-size: 6rem;
+            color: var(--cyan);
+            font-weight: bold;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        /* Cake CSS */
+        .cake-container { position: relative; width: 200px; margin: 20px auto; cursor: pointer; }
+        .cake { width: 150px; height: 100px; background: #6b4423; border-radius: 10px 10px 0 0; position: relative; margin: 0 auto; }
+        .icing { width: 150px; height: 30px; background: #fff; border-radius: 10px 10px 0 0; position: absolute; top: 0; }
+        
+        .candle { width: 10px; height: 40px; background: var(--pink); position: absolute; top: -40px; left: 50%; transform: translateX(-50%); }
+        .flame { 
+            width: 12px; height: 20px; background: var(--gold); border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            position: absolute; top: -20px; left: -1px; animation: flicker 0.1s infinite alternate;
+            box-shadow: 0 0 20px var(--gold);
+        }
+
+        @keyframes flicker {
+            0% { transform: scale(1); opacity: 0.8; }
+            100% { transform: scale(1.2); opacity: 1; }
+        }
+
+        /* Message Card */
+        .message-card {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 40px;
+            border-radius: 20px;
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            max-width: 450px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        .btn {
+            background: linear-gradient(45deg, var(--pink), #ff0055);
+            color: white;
+            border: none;
+            padding: 15px 35px;
+            border-radius: 30px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            font-weight: bold;
+            transition: transform 0.2s;
+            margin-top: 20px;
+        }
+
+        .btn:hover { transform: scale(1.05); }
+
+        .confetti { position: absolute; width: 10px; height: 10px; z-index: 5; pointer-events: none; }
+    </style>
+</head>
+<body>
+
+    <div id="particles-js"></div>
+
+    <div class="container">
+        <div id="step-countdown">
+            <div id="countdown">3</div>
+            <p>let's celebrate your special day...</p>
+        </div>
+
+        <div id="step-cake" class="hidden">
+            <h2 id="cake-instruction">A gift for you...</h2>
+            <div class="cake-container" onclick="lightCandle()">
+                <div class="candle">
+                    <div class="flame hidden" id="flame"></div>
+                </div>
+                <div class="cake"><div class="icing"></div></div>
+            </div>
+            <p id="cake-subtext">Tap the candle to light it!</p>
+            <button class="btn hidden" id="make-wish-btn" onclick="goToMessage()">Make a Wish & Continue</button>
+        </div>
+
+        <div id="step-message" class="hidden">
+            <div class="message-card">
+                <h1>Happy Birthday Hasan 🎂</h1>
+                <p>Love of my life💗May Allah give you happiness,prosperity just with me,or else you just get failures.and a characterless woman.  ✨</p>
+                <button class="btn" onclick="location.reload()">Replay Surprise</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+    <script>
+        // 1. Background Animation
+        particlesJS('particles-js', {
+            particles: {
+                number: { value: 100, density: { enable: true, value_area: 800 } },
+                color: { value: ["#ff4d91", "#00d4ff", "#ffffff"] },
+                shape: { type: "circle" },
+                opacity: { value: 0.6, random: true },
+                size: { value: 3, random: true },
+                move: { enable: true, speed: 1.5, direction: "none", random: true, out_mode: "out" }
+            }
+        });
+
+        // 2. Countdown Logic
+        let timeLeft = 3;
+        const countdownDisplay = document.getElementById('countdown');
+        
+        const timer = setInterval(() => {
+            timeLeft--;
+            if (timeLeft > 0) {
+                countdownDisplay.innerText = timeLeft;
+            } else {
+                clearInterval(timer);
+                document.getElementById('step-countdown').classList.add('hidden');
+                document.getElementById('step-cake').classList.remove('hidden');
+            }
+        }, 1000);
+
+        // 3. Cake Logic
+        function lightCandle() {
+            document.getElementById('flame').classList.remove('hidden');
+            document.getElementById('cake-instruction').innerText = "Make a Wish!";
+            document.getElementById('cake-subtext').innerText = "The flame is lit! ✨";
+            document.getElementById('make-wish-btn').classList.remove('hidden');
+        }
+
+        // 4. Final Transition & Confetti
+        function goToMessage() {
+            document.getElementById('step-cake').classList.add('hidden');
+            document.getElementById('step-message').classList.remove('hidden');
+            createConfetti();
+        }
+
+        function createConfetti() {
+            for(let i=0; i<100; i++) {
+                const div = document.createElement('div');
+                div.className = 'confetti';
+                div.style.left = Math.random() * 100 + 'vw';
+                div.style.top = '-10px';
+                div.style.backgroundColor = `hsl(${Math.random() * 360}, 70%, 60%)`;
+                document.body.appendChild(div);
+                
+                div.animate([
+                    { transform: 'translateY(0) rotate(0deg)', opacity: 1 },
+                    { transform: `translateY(100vh) rotate(${Math.random() * 720}deg)`, opacity: 0 }
+                ], {
+                    duration: 3000 + Math.random() * 2000,
+                    easing: 'cubic-bezier(0, .9, .57, 1)'
+                }).onfinish = () => div.remove();
+            }
+        }
+    </script>
+</body>
+</html>
